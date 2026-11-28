@@ -14,7 +14,7 @@ represent user clickstream sessions on an online e-commerce site that sells mobi
 
 ## Installation
 
-The Clickstream Faker Provider for Python is available to install from PyPi using `pip`.
+The Clickstream Faker Provider for Python is available to install from PyPi using `pip`. It requires Python 3.12 or newer (3.13 recommended).
 
 ```bash
 pip install faker_clickstream

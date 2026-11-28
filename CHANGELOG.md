@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Breaking:
+
+  - Requires Python 3.12 or newer (3.13 recommended).
+
 Fixes:
 
   - Sessions no longer corrupt the shared event list. Previously, generating sessions gradually renamed most events
