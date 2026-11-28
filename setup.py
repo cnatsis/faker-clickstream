@@ -19,14 +19,15 @@ setuptools.setup(
     zip_safe=True,
     classifiers=[
         "Programming Language :: Python :: 3",
-        "Programming Language :: Python :: 3.6",
-        "Programming Language :: Python :: 3.8",
+        "Programming Language :: Python :: 3.12",
+        "Programming Language :: Python :: 3.13",
         "License :: OSI Approved :: Apache Software License",
         "Operating System :: OS Independent",
         'Topic :: Software Development :: Libraries :: Python Modules',
         'Topic :: Utilities'
     ],
     packages=["faker_clickstream"],
-    python_requires=">=3.6",
+    package_data={"faker_clickstream": ["*.json"]},
+    python_requires=">=3.12",
     license='Apache License, Version 2.0',
 )

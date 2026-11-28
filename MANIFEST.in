@@ -4,3 +4,4 @@ include README.md
 global-exclude .scannerwork
 global-exclude *.pyc
 global-exclude __pycache__
+include faker_clickstream/*.json
