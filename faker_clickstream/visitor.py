@@ -45,12 +45,13 @@ def random_uuid(rng: random.Random) -> str:
     return str(uuid.UUID(int=rng.getrandbits(128), version=4))
 
 
-def new_visitor(rng: random.Random, profile: Profile) -> Visitor:
+def new_visitor(rng: random.Random, profile: Profile, moment: datetime | None = None) -> Visitor:
+    """A first-time visitor, with a browser current at ``moment`` (default: now)."""
     anonymous = rng.random() < profile.anonymous_share
     return Visitor(
         visitor_id=random_uuid(rng),
         user_id=ANONYMOUS_USER_ID if anonymous else rng.randint(1, 999999),
-        user_agent=pick_user_agent(rng, profile.device_shares),
+        user_agent=pick_user_agent(rng, profile.device_shares, moment),
         ip=rng.choice(ip_list),
     )
 

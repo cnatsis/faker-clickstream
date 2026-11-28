@@ -50,47 +50,48 @@ default). Most sessions are much shorter; see [Features](#features). Example:
 ```json
 [
   {
-    "ip": "216.55.215.13",
-    "user_id": 142983,
-    "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Mobile Safari/537.36",
-    "session_id": "69183a18ab4e9ae5b6f1947f376e2620991833ebacdf3af3ac874d62d1df9155",
-    "event_time": "2025-03-28T20:05:00.000000+00:00",
+    "ip": "186.15.253.102",
+    "user_id": 465328,
+    "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36",
+    "session_id": "7796606e8f98274be2aa8420126df3f639bd3477e668dec36fbc5701a3b5fc07",
+    "event_time": "2026-11-28T20:05:00.000000+00:00",
     "event_name": "Search",
-    "channel": "Referral",
+    "channel": "Organic search",
     "metadata": {
-      "query": "Redmi 5 Plus"
+      "query": "xiaomi redmi note 14"
     },
-    "event_id": "7222c1d9-e3ab-4a7d-87e3-fbf360590589",
-    "visitor_id": "73374ae0-759d-4578-b3fb-08f34b48c38b"
+    "event_id": "22a2d550-dbd0-4e07-bc99-7fbc8741ebde",
+    "visitor_id": "384e79cf-d83f-417e-83a5-2df249a6b7ec"
   },
   {
-    "ip": "216.55.215.13",
-    "user_id": 142983,
-    "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Mobile Safari/537.36",
-    "session_id": "69183a18ab4e9ae5b6f1947f376e2620991833ebacdf3af3ac874d62d1df9155",
-    "event_time": "2025-03-28T20:05:27.006264+00:00",
-    "event_name": "Search",
-    "channel": "Referral",
-    "metadata": {
-      "query": "lg g7 thinq"
-    },
-    "event_id": "1efb5a77-d599-4627-84e5-aecac0936540",
-    "visitor_id": "73374ae0-759d-4578-b3fb-08f34b48c38b"
-  },
-  {
-    "ip": "216.55.215.13",
-    "user_id": 142983,
-    "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Mobile Safari/537.36",
-    "session_id": "69183a18ab4e9ae5b6f1947f376e2620991833ebacdf3af3ac874d62d1df9155",
-    "event_time": "2025-03-28T20:06:03.969560+00:00",
+    "ip": "186.15.253.102",
+    "user_id": 465328,
+    "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36",
+    "session_id": "7796606e8f98274be2aa8420126df3f639bd3477e668dec36fbc5701a3b5fc07",
+    "event_time": "2026-11-28T20:05:04.422130+00:00",
     "event_name": "AddToCart",
-    "channel": "Referral",
+    "channel": "Organic search",
     "metadata": {
-      "product_id": 370,
+      "product_id": 68,
+      "quantity": 2
+    },
+    "event_id": "fb6ef5ac-3b0c-4802-9e1e-c9f75dd0dfb8",
+    "visitor_id": "384e79cf-d83f-417e-83a5-2df249a6b7ec"
+  },
+  {
+    "ip": "186.15.253.102",
+    "user_id": 465328,
+    "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36",
+    "session_id": "7796606e8f98274be2aa8420126df3f639bd3477e668dec36fbc5701a3b5fc07",
+    "event_time": "2026-11-28T20:05:07.467252+00:00",
+    "event_name": "DecreaseQuantity",
+    "channel": "Organic search",
+    "metadata": {
+      "product_id": 68,
       "quantity": 1
     },
-    "event_id": "ccbb3669-997c-4f60-ba9b-767f894ddf59",
-    "visitor_id": "73374ae0-759d-4578-b3fb-08f34b48c38b"
+    "event_id": "c26123bf-2724-403d-b318-6e860ccbf277",
+    "visitor_id": "384e79cf-d83f-417e-83a5-2df249a6b7ec"
   }
 ]
 ```
@@ -199,13 +200,19 @@ Sessions are built to look like real traffic on a phone shop:
   ~78% of carts are abandoned. The `"demo"` preset raises these to ~76% and ~30%.
 - **Timing**: pauses depend on the event: seconds for changing a quantity, about a minute and a half for filling in
   payment details before `CompleteOrder`, around 40 seconds between searches.
-- **Visitors**: traffic is mostly mobile (65% phones, 30% desktops, 5% tablets) with current browser user agents, and
-  arrives mostly from organic search. iPhone and Mac visitors look at Apple phones far more often; Samsung Internet
+- **Visitors**: traffic is mostly mobile (65% phones, 30% desktops, 5% tablets) and arrives mostly from organic search.
+  User agents match the session's date: browser versions follow Chrome's, Firefox's, Safari's and Samsung Internet's
+  release cadence, with most visitors on the newest version and some a few behind. Formats follow the browsers too:
+  Chrome's reduced user agent (`Android 10; K`) from 2023, Safari's frozen iOS version from iOS 26, iPads that
+  present themselves as Macs. iPhone and Mac visitors look at Apple phones far more often; Samsung Internet
   users favour Samsung.
 - **Returning visitors** (streams): keep their visitor id, device and usual IP (phones change networks more often),
   stay identified once they have logged in, and can check the status of an order placed in an earlier session.
-- **Products**: drawn from a catalog of mobile phones, popular ones more often. Searches read like what people type
-  (`"Samsung Galaxy S20 FE"`, `"redmi note 9"`, `"Apple"`), and `AddToCart` usually adds the product just searched for.
+- **Products**: a hand-picked catalog of about 100 phone models on sale in late 2026 (iPhone 17, Galaxy S26 and A56,
+  Pixel 10, Redmi Note 14, … down to feature phones), popular ones more often. Prices are approximate EU street prices,
+  specs headline figures. Searches read like what people type (`"Samsung Galaxy S25 FE"`, `"redmi note 14"`,
+  `"Apple"`), and `AddToCart` usually adds the product just searched for. To change the catalog, edit
+  `scripts/build_catalog.py` and run it.
 
 ### Events
 

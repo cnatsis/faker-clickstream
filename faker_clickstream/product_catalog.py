@@ -60,14 +60,19 @@ def search_term(rng: random.Random, product: dict, lowercase_share: float = 0.4)
     if form == 'os' and product['os'] in ('', 'Unknown'):
         form = 'brand'
     brand, model = display_brand(product['brand_name']), short_model(product['model_name'])
-    query = {'brand_model': '%s %s' % (brand, model), 'model': model, 'brand': brand, 'os': product['os']}[form]
+    query = {'brand_model': _brand_model(brand, model), 'model': model, 'brand': brand, 'os': product['os']}[form]
     return query.lower() if rng.random() < lowercase_share else query  # many don't bother with capitals
 
 
 def candidate_search_terms(product: dict) -> tuple[str, ...]:
     """Every query ``search_term`` can produce for this product, ignoring case."""
     brand, model = display_brand(product['brand_name']), short_model(product['model_name'])
-    return ('%s %s' % (brand, model), model, brand, product['os'])
+    return (_brand_model(brand, model), model, brand, product['os'])
+
+
+def _brand_model(brand: str, model: str) -> str:
+    """"Samsung Galaxy S25", but "Xiaomi 15" rather than "Xiaomi Xiaomi 15"."""
+    return model if model.lower().startswith(brand.lower()) else f'{brand} {model}'
 
 
 def display_brand(brand: str) -> str:

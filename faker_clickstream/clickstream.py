@@ -28,13 +28,14 @@ class ClickstreamProvider(BaseProvider):
         >>> for event in fake.clickstream_events(n_sessions=100): ...
     """
 
-    def user_agent(self):
+    def user_agent(self, at: datetime | None = None):
         """
         Generate random user agent.
 
+        :param at: Date the browser versions should be current for. Defaults to now.
         :return: User agent string
         """
-        return pick_user_agent(self.generator.random)
+        return pick_user_agent(self.generator.random, moment=at)
 
     def event(self):
         """
