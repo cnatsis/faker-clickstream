@@ -164,7 +164,8 @@ def test_returning_visitors_share():
             seen_sessions.add(e['session_id'])
             sessions_by_visitor[e['visitor_id']] += 1
     returning = sum(n - 1 for n in sessions_by_visitor.values()) / len(seen_sessions)
-    assert 0.33 < returning < 0.47
+    # a bit under the configured 40%: visitors still inside their 30-minute session timeout can't return yet
+    assert 0.3 < returning < 0.47
 
 
 def test_visitors_keep_device_and_user_id_across_sessions():
@@ -257,3 +258,42 @@ def test_a_visitors_sessions_never_overlap():
         spans.sort()
         for (_, end), (start, _) in zip(spans, spans[1:]):
             assert start - end >= timedelta(minutes=30)
+
+
+# --- User agents match the date -------------------------------------------------------------------------
+
+@pytest.mark.parametrize('day,chrome,firefox,safari', [
+    (datetime(2022, 3, 28, tzinfo=timezone.utc), (95, 100), (94, 99), (14, 15)),
+    (datetime(2024, 6, 1, tzinfo=timezone.utc), (120, 125), (123, 127), (15, 17)),
+    (datetime(2026, 11, 28, tzinfo=timezone.utc), (148, 154), (154, 160), (18, 27)),
+])
+def test_browser_versions_match_the_session_date(day, chrome, firefox, safari):
+    import re
+    from faker_clickstream.user_agents import pick_user_agent
+    rng = random.Random(1)
+    agents = [pick_user_agent(rng, moment=day) for _ in range(3000)]
+    for pattern, (low, high) in (((r'(?:Chrome|CriOS)/(\d+)', chrome)), (r'Firefox/(\d+)', firefox),
+                                 (r'Version/(\d+)', safari)):
+        versions = [int(m.group(1)) for a in agents if 'SamsungBrowser' not in a for m in [re.search(pattern, a)] if m]
+        assert versions and low <= min(versions) and max(versions) <= high, (pattern, min(versions), max(versions))
+        assert collections.Counter(versions).most_common(1)[0][0] == max(versions)  # most run the newest
+
+
+def test_reduced_and_frozen_user_agent_formats():
+    from faker_clickstream.user_agents import pick_user_agent
+    rng = random.Random(2)
+    late = [pick_user_agent(rng, moment=datetime(2026, 11, 28)) for _ in range(2000)]
+    early = [pick_user_agent(rng, moment=datetime(2022, 3, 28)) for _ in range(2000)]
+    # Chrome on Android hides the device since the reduced user agent (2023); before, it showed the model
+    assert all('Android 10; K)' in a for a in late if 'Android' in a and 'Chrome/' in a and 'Samsung' not in a)
+    assert not any('Android 10; K)' in a for a in early)
+    # From iOS 26, Safari freezes the reported OS at 18_6
+    assert all('OS 18_6 like' in a for a in late if 'iPhone' in a and 'Version/2' in a)
+
+
+def test_sessions_get_browsers_from_their_own_date():
+    import re
+    old = simulate_session(random.Random(3), datetime(2022, 3, 28), 1, Profile(device_shares={'desktop': 1}))
+    new = simulate_session(random.Random(3), datetime(2026, 11, 28), 1, Profile(device_shares={'desktop': 1}))
+    version = lambda s: int((re.search(r'(?:Chrome|Firefox|Version)/(\d+)', s[0]['user_agent'])).group(1))
+    assert version(old) < version(new)

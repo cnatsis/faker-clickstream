@@ -71,7 +71,7 @@ def _session_visitor(rng: random.Random, profile: Profile, visitors: list[Visito
             candidate = rng.choice(visitors)
             if candidate.can_start_session(moment):
                 return candidate
-    visitor = new_visitor(rng, profile)
+    visitor = new_visitor(rng, profile, moment)
     if len(visitors) < profile.max_visitors:
         visitors.append(visitor)
     else:

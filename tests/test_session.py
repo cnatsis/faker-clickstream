@@ -276,14 +276,11 @@ def test_short_model_strips_storage_sku_sim_and_colour():
     assert display_brand('HUAWEI') == 'Huawei' and display_brand('LG') == 'LG'
 
 
-def test_user_agents_are_mostly_mobile_and_modern():
-    import re
+def test_user_agents_are_mostly_mobile():
     agents = [s[0]['user_agent'] for s in sessions(n=2000)]
     mobile = sum('Mobile' in a for a in agents) / len(agents)
-    assert 0.6 < mobile < 0.8  # phones (65%) plus iPads, whose Safari also says "Mobile"
+    assert 0.58 < mobile < 0.72  # phones are 65%; iPads ask for the desktop site
     for a in set(agents):
-        chrome = re.search(r'(?:Chrome|CriOS)/(\d+)', a)
-        assert chrome is None or int(chrome.group(1)) >= 120, a
         assert 'Windows NT 6' not in a and 'Trident' not in a, a
 
 

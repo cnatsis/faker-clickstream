@@ -45,7 +45,7 @@ def simulate_session(rng: random.Random, start_time: datetime, max_size: int = 2
 def generate_session(rng: random.Random, start_time: datetime, max_size: int, profile: Profile,
                      visitor: Visitor | None = None) -> list[dict]:
     """Like ``simulate_session``, but ``event_time`` stays a timezone-aware datetime."""
-    visitor = visitor or new_visitor(rng, profile)
+    visitor = visitor or new_visitor(rng, profile, start_time)
     state = SessionState(visitor, profile)
     session_id = '%064x' % rng.getrandbits(256)
     ip = session_ip(rng, visitor)
