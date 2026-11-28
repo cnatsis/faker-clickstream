@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## [v0.3.0] — 2026-11-28
+
+Date-aware user agents and a hand-picked 2026 phone catalog ([#2](https://github.com/cnatsis/faker-clickstream/pull/2)) [[73a0e040](https://github.com/cnatsis/faker-clickstream/commit/73a0e040539c4af3df0e99c973bcc9d95b2eaea4)]
 
 Features:
 
