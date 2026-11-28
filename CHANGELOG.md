@@ -5,6 +5,10 @@
 Breaking:
 
   - Requires Python 3.12 or newer (3.13 recommended).
+  - `event_time` is ISO 8601 in UTC by default (`2025-03-28T20:05:00.000000+00:00`). Use
+    `profile=Profile(time_format="legacy")` for the old `28/03/2025 20:05:00.000000` format.
+  - The first event of a session is at `start_time` (previously 1–60 seconds after it). Naive `start_time` values
+    are treated as UTC; the default is the current UTC time.
 
 Fixes:
 
@@ -17,6 +21,18 @@ Fixes:
   - Removed 45 addresses from the IP list that can't be client IPs (multicast, reserved, carrier-grade NAT).
 
 Features:
+
+  - `Profile`: every tunable value in one object, passed per call as `profile=...`. Presets `"realistic"` (default)
+    and `"demo"` (~30% of sessions order); per-event overrides with `EventTuning`; invalid values raise
+    `ValueError`.
+  - `clickstream_events()`: a time-ordered stream of events from many overlapping sessions, finite
+    (`n_sessions`) or endless, with arrivals following a daily cycle.
+  - Returning visitors in streams keep their `visitor_id`, device, usual IP, `user_id` and orders; a new session
+    starts only after 30 minutes of inactivity.
+  - New event fields: `event_id` (unique UUID) and `visitor_id`.
+  - Time formats: `iso`, `epoch_millis`, `datetime`, `legacy`, or any strftime pattern.
+  - Pauses between events depend on the event (seconds for quantity changes, ~90s before `CompleteOrder`).
+  - A visitor's device steers brand choice: iPhone and Mac visitors favour Apple, Samsung Internet users Samsung.
 
   - `Faker.seed()` / `seed_instance()` now make output reproducible; `session_clickstream()` accepts an optional
     `start_time` to fix timestamps.

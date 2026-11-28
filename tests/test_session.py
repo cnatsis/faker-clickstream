@@ -1,16 +1,16 @@
 import collections
 import copy
 import random
-from datetime import datetime
+from datetime import datetime, timezone
 
 import pytest
 from faker import Faker
 
 from faker_clickstream import ClickstreamProvider
 from faker_clickstream.event_constants import events, weighted_events
-from faker_clickstream.session import TIME_FORMAT, simulate_session
+from faker_clickstream.session import simulate_session
 
-START = datetime(2022, 3, 28, 12, 0, 0)
+START = datetime(2022, 3, 28, 12, 0, 0, tzinfo=timezone.utc)
 STATIC_FIELDS = ('ip', 'user_agent', 'session_id', 'channel')
 
 
@@ -57,10 +57,10 @@ def test_static_fields_constant_within_session():
             assert len({e[field] for e in s}) == 1
 
 
-def test_event_times_are_after_start_and_non_decreasing():
+def test_event_times_start_at_start_time_and_never_go_back():
     for s in sessions():
-        times = [datetime.strptime(e['event_time'], TIME_FORMAT) for e in s]
-        assert times[0] > START
+        times = [datetime.fromisoformat(e['event_time']) for e in s]
+        assert times[0] == START
         assert times == sorted(times)
 
 
@@ -174,10 +174,10 @@ def test_check_order_status_refers_to_this_sessions_latest_order():
 def test_event_gaps_are_realistic():
     gaps = []
     for s in sessions(n=1000):
-        times = [datetime.strptime(e['event_time'], TIME_FORMAT) for e in s]
+        times = [datetime.fromisoformat(e['event_time']) for e in s]
         gaps += [(b - a).total_seconds() for a, b in zip(times, times[1:])]
     assert min(gaps) >= 1
-    assert 30 < sum(gaps) / len(gaps) < 50  # mean gap of ~40s, not growing with session length
+    assert 20 < sum(gaps) / len(gaps) < 50  # tens of seconds, not growing with session length
 
 
 def test_event_names_list_matches_catalog():

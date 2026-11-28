@@ -1,21 +1,29 @@
 """
 Product catalog: the mobile phones the simulated shop sells. Every product-touching event (Search,
 AddToCart) draws from here, so cart product ids are real catalog ids and searches name real products.
+
+Which products a visitor looks at depends on their device: iPhone and Mac visitors favour Apple, Samsung
+Internet users favour Samsung, other Android users rarely look at iPhones.
 """
+import functools
 import itertools
 import random
 import re
-from typing import Tuple
 
 from faker_clickstream.mobile_phones import mobile_phones
 
 PRODUCTS = tuple(mobile_phones)
-_CUM_WEIGHTS = list(itertools.accumulate(p['popularity'] for p in PRODUCTS))
+
+# Brand weight multipliers per visitor platform (see user_agents.platform_of).
+PLATFORM_BRAND_AFFINITY = {
+    'apple': {'Apple': 4.0},
+    'samsung': {'Samsung': 3.0, 'Apple': 0.5},
+    'android': {'Apple': 0.4},
+}
 
 # How visitors phrase a search: "Samsung Galaxy A52", "Galaxy A52", "Samsung", or (rarely) "Android".
 _QUERY_FORMS = ('brand_model', 'model', 'brand', 'os')
 _QUERY_FORM_WEIGHTS = (45, 30, 20, 5)
-LOWERCASE_QUERY_SHARE = 0.4  # many visitors don't bother with capitals
 
 _PARENTHESISED = re.compile(r'\(.*?\)')
 _MEMORY = re.compile(r'^(\d+(GB|TB)?/\d+(GB|TB)?|\d+(GB|TB))$', re.IGNORECASE)
@@ -30,22 +38,33 @@ _COLOUR_WORDS = {
 }
 
 
-def pick_product(rng: random.Random) -> dict:
-    """Pick a product, weighted by popularity."""
-    return rng.choices(PRODUCTS, cum_weights=_CUM_WEIGHTS, k=1)[0]
+@functools.lru_cache(maxsize=None)
+def _cum_weights(platform: str, affinity: float) -> list[float]:
+    multipliers = PLATFORM_BRAND_AFFINITY.get(platform, {})
+    return list(itertools.accumulate(
+        p['popularity'] * multipliers.get(p['brand_name'], 1.0) ** affinity for p in PRODUCTS))
 
 
-def search_term(rng: random.Random, product: dict) -> str:
+def pick_product(rng: random.Random, platform: str = 'other', affinity: float = 1.0) -> dict:
+    """
+    Pick a product, weighted by popularity and by how well its brand suits the visitor's platform.
+
+    :param affinity: strength of the platform preference; 0 ignores the platform.
+    """
+    return rng.choices(PRODUCTS, cum_weights=_cum_weights(platform, affinity), k=1)[0]
+
+
+def search_term(rng: random.Random, product: dict, lowercase_share: float = 0.4) -> str:
     """A query a visitor might type to find this product, e.g. "Samsung Galaxy A52" or "redmi note 9"."""
     form = rng.choices(_QUERY_FORMS, weights=_QUERY_FORM_WEIGHTS, k=1)[0]
     if form == 'os' and product['os'] in ('', 'Unknown'):
         form = 'brand'
     brand, model = display_brand(product['brand_name']), short_model(product['model_name'])
     query = {'brand_model': '%s %s' % (brand, model), 'model': model, 'brand': brand, 'os': product['os']}[form]
-    return query.lower() if rng.random() < LOWERCASE_QUERY_SHARE else query
+    return query.lower() if rng.random() < lowercase_share else query  # many don't bother with capitals
 
 
-def candidate_search_terms(product: dict) -> Tuple[str, ...]:
+def candidate_search_terms(product: dict) -> tuple[str, ...]:
     """Every query ``search_term`` can produce for this product, ignoring case."""
     brand, model = display_brand(product['brand_name']), short_model(product['model_name'])
     return ('%s %s' % (brand, model), model, brand, product['os'])

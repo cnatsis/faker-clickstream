@@ -5,7 +5,7 @@ Strings follow the current formats, including Chrome's reduced user agent (``And
 ``Chrome/<major>.0.0.0``), which hides the real device model and OS version.
 """
 import random
-from typing import List
+from typing import List, Mapping
 
 _CHROME = range(128, 137)
 _FIREFOX = range(130, 139)
@@ -57,11 +57,22 @@ tablet_user_agents: List[str] = (
 # All user agents, kept under the original name for backward compatibility.
 user_agents: List[str] = mobile_user_agents + desktop_user_agents + tablet_user_agents
 
-_DEVICE_GROUPS = (mobile_user_agents, desktop_user_agents, tablet_user_agents)
-DEVICE_SHARES = (65, 30, 5)  # % of sessions on phones, desktops, tablets
+DEVICE_GROUPS = {'mobile': mobile_user_agents, 'desktop': desktop_user_agents, 'tablet': tablet_user_agents}
+DEFAULT_DEVICE_SHARES = {'mobile': 65, 'desktop': 30, 'tablet': 5}  # % of visitors per device type
 
 
-def pick_user_agent(rng: random.Random) -> str:
+def pick_user_agent(rng: random.Random, device_shares: Mapping[str, float] = DEFAULT_DEVICE_SHARES) -> str:
     """Pick a device type by its share of traffic, then a browser on it."""
-    group = rng.choices(_DEVICE_GROUPS, weights=DEVICE_SHARES, k=1)[0]
-    return rng.choice(group)
+    device = rng.choices(list(device_shares), weights=list(device_shares.values()), k=1)[0]
+    return rng.choice(DEVICE_GROUPS[device])
+
+
+def platform_of(user_agent: str) -> str:
+    """Rough platform family, used for brand affinity: 'apple', 'samsung', 'android' or 'other'."""
+    if any(marker in user_agent for marker in ('iPhone', 'iPad', 'Macintosh')):
+        return 'apple'
+    if 'SamsungBrowser' in user_agent:
+        return 'samsung'
+    if 'Android' in user_agent:
+        return 'android'
+    return 'other'
