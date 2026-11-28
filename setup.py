@@ -27,6 +27,7 @@ setuptools.setup(
         'Topic :: Utilities'
     ],
     packages=["faker_clickstream"],
+    package_data={"faker_clickstream": ["*.json"]},
     python_requires=">=3.6",
     license='Apache License, Version 2.0',
 )

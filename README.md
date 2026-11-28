@@ -33,89 +33,119 @@ fake.add_provider(ClickstreamProvider)
 fake.session_clickstream()
 
 # or...
-fake.session_clickstream(rand_session_max_size=50)  # random number of events from 1 to 50
+fake.session_clickstream(rand_session_max_size=50)  # at most 50 events
 ```
 
-The `session_clickstream()` method returns an array of JSON objects that represents a unique web session. By default, is
-configured to return a random number of session events from the range of 1 through 25.
+### Reproducible sessions
+
+All randomness comes from the Faker generator, so seeding makes the output reproducible. Event timestamps are
+offset from the current time by default; pass `start_time` to fix them too.
+
+```python
+from datetime import datetime
+
+fake.seed_instance(42)
+fake.session_clickstream(start_time=datetime(2022, 3, 28, 12, 0))  # same output on every run
+```
+
+The `session_clickstream()` method returns an array of JSON objects that represents a unique web session, with at most
+`rand_session_max_size` events (25 by default). Most sessions are much shorter; see [Features](#features).
 
 An example response object is the below:
 
 ```json
 [
   {
-    "ip": "85.59.39.221",
-    "user_id": 777198,
-    "user_agent": "Mozilla/5.0 (iPad; CPU OS 7_1_2 like Mac OS X) AppleWebKit/537.51.2 (KHTML, like Gecko) CriOS/45.0.2454.68 Mobile/11D257 Safari/9537.53",
-    "session_id": "d5cba274f7724780d1ed2b60650101892260748df21b0e2fb8b2b2fd88cedf23",
-    "event_time": "28/03/2022 23:09:48.360212",
-    "event_name": "AddToCart",
-    "channel": "Social media",
-    "metadata": {
-      "product_id": 162012,
-      "quantity": 1
-    }
-  },
-  {
-    "ip": "85.59.39.221",
-    "user_id": 777198,
-    "user_agent": "Mozilla/5.0 (iPad; CPU OS 7_1_2 like Mac OS X) AppleWebKit/537.51.2 (KHTML, like Gecko) CriOS/45.0.2454.68 Mobile/11D257 Safari/9537.53",
-    "session_id": "d5cba274f7724780d1ed2b60650101892260748df21b0e2fb8b2b2fd88cedf23",
-    "event_time": "28/03/2022 23:14:13.360227",
-    "event_name": "AddToCart",
-    "channel": "Social media",
-    "metadata": {
-      "product_id": 464710,
-      "quantity": 2
-    }
-  },
-  {
-    "ip": "85.59.39.221",
-    "user_id": 777198,
-    "user_agent": "Mozilla/5.0 (iPad; CPU OS 7_1_2 like Mac OS X) AppleWebKit/537.51.2 (KHTML, like Gecko) CriOS/45.0.2454.68 Mobile/11D257 Safari/9537.53",
-    "session_id": "d5cba274f7724780d1ed2b60650101892260748df21b0e2fb8b2b2fd88cedf23",
-    "event_time": "28/03/2022 23:17:49.360241",
-    "event_name": "Checkout",
-    "channel": "Social media",
-    "metadata": {}
-  },
-  {
-    "ip": "85.59.39.221",
-    "user_id": 777198,
-    "user_agent": "Mozilla/5.0 (iPad; CPU OS 7_1_2 like Mac OS X) AppleWebKit/537.51.2 (KHTML, like Gecko) CriOS/45.0.2454.68 Mobile/11D257 Safari/9537.53",
-    "session_id": "d5cba274f7724780d1ed2b60650101892260748df21b0e2fb8b2b2fd88cedf23",
-    "event_time": "28/03/2022 23:22:15.360252",
+    "ip": "9.119.131.109",
+    "user_id": 825298,
+    "user_agent": "Mozilla/5.0 (Android 14; Mobile; rv:138.0) Gecko/138.0 Firefox/138.0",
+    "session_id": "7aaf9e01b2a03c9aa3b47d6cc3c269cb672e7f17c5cacb46251dbfc3808a0238",
+    "event_time": "28/03/2025 23:05:54.112872",
     "event_name": "Search",
     "channel": "Social media",
     "metadata": {
-      "query": "Samsung"
+      "query": "Samsung Galaxy S10"
     }
+  },
+  {
+    "ip": "9.119.131.109",
+    "user_id": 825298,
+    "user_agent": "Mozilla/5.0 (Android 14; Mobile; rv:138.0) Gecko/138.0 Firefox/138.0",
+    "session_id": "7aaf9e01b2a03c9aa3b47d6cc3c269cb672e7f17c5cacb46251dbfc3808a0238",
+    "event_time": "28/03/2025 23:07:05.146230",
+    "event_name": "Search",
+    "channel": "Social media",
+    "metadata": {
+      "query": "Motorola"
+    }
+  },
+  {
+    "ip": "9.119.131.109",
+    "user_id": 825298,
+    "user_agent": "Mozilla/5.0 (Android 14; Mobile; rv:138.0) Gecko/138.0 Firefox/138.0",
+    "session_id": "7aaf9e01b2a03c9aa3b47d6cc3c269cb672e7f17c5cacb46251dbfc3808a0238",
+    "event_time": "28/03/2025 23:07:23.439271",
+    "event_name": "AddToCart",
+    "channel": "Social media",
+    "metadata": {
+      "product_id": 683,
+      "quantity": 3
+    }
+  },
+  {
+    "ip": "9.119.131.109",
+    "user_id": 825298,
+    "user_agent": "Mozilla/5.0 (Android 14; Mobile; rv:138.0) Gecko/138.0 Firefox/138.0",
+    "session_id": "7aaf9e01b2a03c9aa3b47d6cc3c269cb672e7f17c5cacb46251dbfc3808a0238",
+    "event_time": "28/03/2025 23:08:08.094646",
+    "event_name": "CheckoutAsGuest",
+    "channel": "Social media",
+    "metadata": {}
   }
 ]
 ```
 
 ## Features
 
-Each user session includes some static data that are randomly calculated only once, such as the `ip`, `user_agent`, etc.
+Sessions are built to look like real traffic on a phone shop:
 
-The events that are available on this clickstream are the following ones, and an event dependency has been configured to
-provide a more real representation of a web session flow:
+- **Session length**: about 35% of sessions bounce after one event; the median is 3 events, with a tail up to
+  `rand_session_max_size`. Sessions tend to end after `CompleteOrder` or `Logout`.
+- **Funnels**: the next event depends on the previous one (Search → AddToCart → Checkout → CompleteOrder), and only
+  events that make sense at that point can happen. About 30% of sessions add to cart, ~7% place an order, and ~80% of
+  carts are abandoned.
+- **Timing**: events are on average 40 seconds apart.
+- **Visitors**: about 30% start anonymous (`user_id` of `0`) until they log in. Traffic is mostly mobile (65% phones,
+  30% desktops, 5% tablets) with current browser user agents, and arrives mostly from organic search.
+- **Products**: drawn from a catalog of mobile phones, popular ones more often. Searches read like what people type
+  (`"Samsung Galaxy S20 FE"`, `"redmi note 9"`, `"Apple"`), and `AddToCart` usually adds the product just searched for.
 
-- `Search`
-- `AddToCart`
-- `DeleteFromCart` (depends on `AddToCart` event)
-- `IncreaseQuantity`
-- `DecreaseQuantity` (depends on `IncreaseQuantity` event)
-- `AddPromoCode` (depends on `Checkout` event)
-- `Checkout` (depends on `AddToCart` event)
-- `Login`
-- `Logout` (depends on `Login` event)
-- `CheckoutAsGuest`
-- `CompleteOrder` (depends on **any** of `Checkout` or `CheckoutAsGuest` events)
-- `CheckOrderStatus` (depends on `Login` event)
+Each session's `ip`, `user_agent`, `session_id` and `channel` stay the same for all its events.
 
-Moreover, the `Search`, `AddToCart`, `IncreaseQuantity` `DeleteFromCart` & `CheckOrderStatus` include a metadata field
-with additional information about the products and the user queries.
+The events are:
+
+- `Search` (`metadata.query`)
+- `AddToCart` (`metadata.product_id`, `metadata.quantity` added)
+- `DeleteFromCart` (only while the cart is not empty; removes the product)
+- `IncreaseQuantity` (a product already in the cart; `metadata.quantity` is its new quantity)
+- `DecreaseQuantity` (a product in the cart with quantity above 1; `metadata.quantity` is its new quantity)
+- `AddPromoCode` (once per checkout, after `Checkout` or `CheckoutAsGuest`)
+- `Checkout` (only while logged in, with a non-empty cart; once per order)
+- `Login` (only while logged out; gives an anonymous user a `user_id`)
+- `Logout` (only while logged in)
+- `CheckoutAsGuest` (only while logged out, with a non-empty cart; once per order)
+- `CompleteOrder` (after a checkout; empties the cart; `metadata.order_id`)
+- `CheckOrderStatus` (only while logged in; `metadata.order_id` is the session's latest order, or an earlier one)
+
+### Tuning
+
+The rates above come from module-level constants and the Event catalog:
+
+- `faker_clickstream/session.py`: `BOUNCE_RATE`, `ANONYMOUS_SESSION_SHARE`, `MEAN_EVENT_GAP_SECONDS`, `CHANNEL_SHARES`
+- `faker_clickstream/event_catalog.py`: `SEARCH_TO_CART_SHARE`, `DEFAULT_EXIT_CHANCE`, and per event its `popularity`,
+  `followed_by` boosts and `exit_chance`
+- `faker_clickstream/user_agents.py`: `DEVICE_SHARES`
+- `faker_clickstream/product_catalog.py`: `LOWERCASE_QUERY_SHARE`
 
 ## Contributing
 
