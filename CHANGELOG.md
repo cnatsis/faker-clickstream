@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## [v0.2.0] — 2026-11-28
+
+Realistic sessions, event streams and tunable profiles ([#1](https://github.com/cnatsis/faker-clickstream/pull/1)) [[50541bb5](https://github.com/cnatsis/faker-clickstream/commit/50541bb551ee29ef6854d6bb512ec1748019f94d)]
 
 Breaking:
 
